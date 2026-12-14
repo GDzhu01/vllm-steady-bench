@@ -35,7 +35,7 @@ vllm-steady-bench run \
   --rounds 3 \
   --out ./runs/my-run
 
-# Mock-KV pure Decode cluster (e.g. MooncakeHybridConnector with local_decode_benchmark=true)
+# Mock-KV pure Decode cluster (MooncakeHybridConnector with local_decode_benchmark=true, PR #25981)
 vllm-steady-bench run \
   --urls http://10.0.0.1:21100,http://10.0.0.1:21101 \
   --model dsv4_1 \
@@ -44,6 +44,15 @@ vllm-steady-bench run \
   --output-by-bs 8:5120,16:4096,32:3072,64:2048,128:1280,256:1024 \
   --profile \
   --out ./runs/ep64-w4a8
+
+# Virtual-KV pure Decode cluster (MooncakeConnectorV2 with do_virtual=true, RFC #23632 / PR #22557)
+vllm-steady-bench run \
+  --urls http://10.0.0.1:21100,http://10.0.0.1:21101 \
+  --model dsv4_1 \
+  --mode virtual-kv \
+  --prompt-tokens 131072 --prefix-tokens 126976 \
+  --output-by-bs 8:5120,16:4096,32:3072,64:2048,128:1280,256:1024 \
+  --out ./runs/ep64-virtual
 ```
 
 ### 2. Re-analyze a raw `metrics.jsonl` (including rolling throughput audit)

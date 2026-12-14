@@ -90,3 +90,28 @@ def test_compare_markdown_and_html_report(tmp_path: Path):
     assert "2,560.00" in md and "2,540.00" in md and "DeepInfer" in md
     html = render_html_report("Demo", series, ref_name="DeepInfer", ref_values={8: 2660})
     assert "<svg" in html and "W4A4" in html and "W4A8" in html
+
+
+def test_virtual_kv_and_mock_kv_payloads():
+    from vllm_steady_bench.runner import build_payload
+
+    p_std = json.loads(build_payload(
+        model="m", stage_id=1, slot=2, max_batch=8, prompt_tokens=16, prefix_tokens=8, output_tokens=32, mode="standard"
+    ))
+    assert "kv_transfer_params" not in p_std
+
+    p_mock = json.loads(build_payload(
+        model="m", stage_id=1, slot=2, max_batch=8, prompt_tokens=16, prefix_tokens=8, output_tokens=32, mode="mock-kv"
+    ))
+    assert p_mock["kv_transfer_params"]["do_remote_prefill"] is True
+    assert p_mock["kv_transfer_params"]["remote_request_id"] == "mock-local-10"
+
+    p_virt = json.loads(build_payload(
+        model="m", stage_id=1, slot=2, max_batch=8, prompt_tokens=16, prefix_tokens=8, output_tokens=32, mode="virtual-kv"
+    ))
+    kv = p_virt["kv_transfer_params"]
+    assert kv["do_remote_prefill"] is True
+    assert kv["do_virtual"] is True
+    assert kv["remote_num_prompt_tokens"] == 16
+    assert kv["remote_block_ids"] == [[0]]
+    assert kv["remote_request_id"] == "virtual-bench-10"

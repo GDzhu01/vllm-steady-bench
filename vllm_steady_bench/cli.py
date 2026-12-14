@@ -123,7 +123,7 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--output-by-bs", default="8:5120,16:4096,32:3072,64:2048,128:1280,256:1024")
     p_run.add_argument("--default-output", type=int, default=1024)
     p_run.add_argument("--warmup-output", type=int, default=128)
-    p_run.add_argument("--mode", choices=("standard", "mock-kv"), default="standard")
+    p_run.add_argument("--mode", choices=("standard", "mock-kv", "virtual-kv"), default="standard")
     p_run.add_argument("--max-uncertainty", type=float, default=0.05)
     p_run.add_argument("--head-trim", type=float, default=1.5)
     p_run.add_argument("--tail-trim", type=float, default=0.5)

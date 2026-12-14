@@ -55,7 +55,7 @@ class BenchConfig:
     output_by_bs: dict[int, int] = field(default_factory=dict)
     default_output: int = 1024
     warmup_output: int = 128
-    mode: str = "standard"  # "standard" | "mock-kv"
+    mode: str = "standard"  # "standard" | "mock-kv" | "virtual-kv"
     max_uncertainty_s: float = 0.05
     head_trim_s: float = 1.5
     tail_trim_s: float = 0.5
@@ -97,6 +97,18 @@ def build_payload(
     }
     if mode == "mock-kv":
         req["kv_transfer_params"] = {**DEFAULT_HANDOFF, "remote_request_id": f"mock-local-{tag}"}
+    elif mode == "virtual-kv":
+        # Compatible with vllm-ascend RFC #23632 / PR #22557 (MooncakeConnectorV2 Pull & Layerwise Push)
+        req["kv_transfer_params"] = {
+            "do_remote_prefill": True,
+            "do_virtual": True,
+            "remote_block_ids": [[0]],
+            "remote_host": "127.0.0.1",
+            "remote_port": 1,
+            "remote_engine_id": "virtual-bench",
+            "remote_request_id": f"virtual-bench-{tag}",
+            "remote_num_prompt_tokens": prompt_tokens,
+        }
     return json.dumps(req, separators=(",", ":")).encode("utf-8")
 
 
