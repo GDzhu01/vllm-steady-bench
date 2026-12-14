@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vllm-steady-bench"
+version = "0.1.0"
+description = "Clean steady-state Decode benchmark, profiler analyzer, and interactive HTML reporter for vLLM / vLLM-Ascend services."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "aiohttp>=3.9",
+]
+
+[project.scripts]
+vllm-steady-bench = "vllm_steady_bench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["vllm_steady_bench*"]
